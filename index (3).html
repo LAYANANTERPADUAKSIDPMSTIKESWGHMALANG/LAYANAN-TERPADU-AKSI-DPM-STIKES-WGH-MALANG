@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKSI — Layanan Aspirasi Terpadu DPM STIKES Widyagama Husada</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Firebase SDK -->
+<style>
+  :root {
+    --red:#E53935;--red-dark:#B71C1C;--red-light:#FFCDD2;
+    --navy:#0D1B2A;--cream:#FAFAF7;--gold:#FFB300;--green:#00897B;
+    --text:#1A1A2E;--muted:#6B7A99;--border:#E2E8F0;--white:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden;}
+
+  /* HEADER */
+  header{background:var(--navy);color:var(--white);position:sticky;top:0;z-index:1000;box-shadow:0 2px 20px rgba(0,0,0,.4);}
+  .header-inner{max-width:1200px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .logo-area{display:flex;align-items:center;gap:14px;}
+  .logo-badge{background:var(--red);color:var(--white);font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;padding:6px 18px;border-radius:6px;line-height:1;}
+  .logo-text h1{font-size:.9rem;font-weight:700;line-height:1.3;}
+  .logo-text p{font-size:.7rem;color:#A0B0C8;margin-top:1px;}
+  nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  nav button{background:transparent;border:1.5px solid rgba(255,255,255,.2);color:var(--white);padding:7px 13px;border-radius:6px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:500;transition:all .2s;}
+  nav button:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5);}
+  nav button.active{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.5);}
+  nav button.btn-admin{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700;}
+
+  /* HERO */
+  .hero{background:var(--navy);color:var(--white);padding:60px 32px 52px;position:relative;overflow:hidden;}
+  .hero::before{content:'AKSI';font-family:'Bebas Neue',sans-serif;font-size:22vw;color:rgba(255,255,255,.03);position:absolute;right:-2vw;top:50%;transform:translateY(-50%);line-height:1;pointer-events:none;letter-spacing:10px;}
+  .hero-inner{max-width:1200px;margin:0 auto;position:relative;}
+  .hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(229,57,53,.2);border:1px solid rgba(229,57,53,.5);color:#FF8A80;padding:5px 14px;border-radius:100px;font-size:.76rem;font-weight:600;letter-spacing:1px;margin-bottom:20px;text-transform:uppercase;}
+  .hero h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.4rem,5vw,4.5rem);letter-spacing:2px;line-height:1;margin-bottom:16px;}
+  .hero h2 span{color:var(--red);}
+  .hero p{font-size:.96rem;color:#A0B0C8;max-width:640px;line-height:1.7;margin-bottom:32px;}
+  .hero-stats{display:flex;gap:20px;flex-wrap:wrap;}
+  .stat-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:16px 24px;border-radius:10px;text-align:center;min-width:110px;}
+  .stat-box .num{font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:500;color:var(--white);}
+  .stat-box .lbl{font-size:.72rem;color:#6B8099;margin-top:3px;}
+
+  /* LAYOUT */
+  main{max-width:1200px;margin:0 auto;padding:40px 32px;}
+  .view{display:none;}.view.active{display:block;}
+
+  /* FORM CARD */
+  .form-card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:40px;max-width:780px;margin:0 auto;box-shadow:0 4px 40px rgba(0,0,0,.06);}
+  .form-card h3{font-size:1.4rem;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px;}
+  .form-card h3 .tag-icon{background:var(--red);color:var(--white);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+  .form-card .subtitle{color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+  .field-group{margin-bottom:20px;}
+  .field-group label{display:block;font-size:.83rem;font-weight:600;color:var(--text);margin-bottom:6px;}
+  .field-group label .opt{font-weight:400;color:var(--muted);}
+  .field-group input,.field-group select,.field-group textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;color:var(--text);background:var(--cream);transition:border .2s,box-shadow .2s;outline:none;}
+  .field-group input:focus,.field-group select:focus,.field-group textarea:focus{border-color:var(--red);background:var(--white);box-shadow:0 0 0 3px rgba(229,57,53,.1);}
+  .field-group textarea{resize:vertical;min-height:120px;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+  /* "Lainnya bisa diedit" wrapper */
+  .editable-other{display:none;margin-top:8px;}
+  .editable-other input{font-size:.88rem;}
+
+  /* CATEGORY PILLS */
+  .cat-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+  .cat-pill{padding:7px 16px;border:1.5px solid var(--border);border-radius:100px;cursor:pointer;font-size:.82rem;font-weight:500;transition:all .2s;background:transparent;color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;}
+  .cat-pill.selected{background:var(--red);border-color:var(--red);color:var(--white);}
+  .cat-pill:hover:not(.selected){border-color:var(--red);color:var(--red);}
+
+  /* PRIORITY */
+  .priority-pills{display:flex;gap:8px;margin-top:6px;}
+  .prio-pill{flex:1;padding:9px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600;text-align:center;transition:all .2s;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;}
+  .prio-pill.rendah{color:var(--green);}.prio-pill.sedang{color:var(--gold);}.prio-pill.tinggi{color:var(--red);}
+  .prio-pill.selected.rendah{background:var(--green);color:#fff;border-color:var(--green);}
+  .prio-pill.selected.sedang{background:var(--gold);color:var(--navy);border-color:var(--gold);}
+  .prio-pill.selected.tinggi{background:var(--red);color:#fff;border-color:var(--red);}
+
+  .submit-btn{width:100%;padding:15px;background:var(--red);color:var(--white);border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:background .2s,transform .1s;margin-top:8px;}
+  .submit-btn:hover{background:var(--red-dark);transform:translateY(-1px);}
+
+  .success-banner{display:none;background:#E8F5E9;border:1.5px solid #A5D6A7;border-radius:12px;padding:20px 24px;margin-bottom:24px;color:#1B5E20;font-weight:600;flex-direction:column;gap:8px;}
+  .success-banner.show{display:flex;}
+
+  /* TICKET RESULT */
+  .ticket-result{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:28px;margin-top:20px;display:none;}
+  .ticket-result.show{display:block;}
+  .ticket-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .ticket-id{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--muted);}
+  .status-badge{padding:4px 12px;border-radius:100px;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+  .status-menunggu{background:#FFF9C4;color:#F57F17;}
+  .status-diproses{background:#E3F2FD;color:#0D47A1;}
+  .status-selesai{background:#E8F5E9;color:#1B5E20;}
+  .status-ditolak{background:#FFEBEE;color:#B71C1C;}
+
+  /* ADMIN */
+  .admin-topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
+  .admin-topbar h3{font-size:1.3rem;font-weight:800;}
+  .admin-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn-outline{padding:8px 16px;border:1.5px solid var(--border);background:var(--white);border-radius:8px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:600;transition:all .2s;color:var(--text);}
+  .btn-outline:hover{border-color:var(--red);color:var(--red);}
+  .btn-outline.danger:hover{border-color:#B71C1C;color:#B71C1C;}
+  .btn-solid{padding:8px 16px;background:var(--navy);color:var(--white);border:none;border-radius:8px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:600;transition:background .2s;}
+  .btn-solid:hover{background:var(--red);}
+  .btn-green{padding:8px 16px;background:var(--green);color:var(--white);border:none;border-radius:8px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:600;}
+  .btn-danger{padding:8px 16px;background:#B71C1C;color:var(--white);border:none;border-radius:8px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:600;}
+
+  .filter-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;}
+  .filter-bar select,.filter-bar input{padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.83rem;background:var(--white);outline:none;}
+  .filter-bar input{flex:1;min-width:180px;}
+
+  .admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:28px;}
+  .astat{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:18px 20px;}
+  .astat .num{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;line-height:1;margin-bottom:4px;}
+  .astat .lbl{font-size:.78rem;color:var(--muted);font-weight:500;}
+  .astat.red .num{color:var(--red);}.astat.gold .num{color:var(--gold);}.astat.green .num{color:var(--green);}.astat.navy .num{color:var(--navy);}
+
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;background:var(--white);border-radius:12px;overflow:hidden;border:1.5px solid var(--border);font-size:.85rem;}
+  thead{background:var(--navy);color:var(--white);}
+  th{padding:13px 14px;text-align:left;font-weight:600;font-size:.78rem;letter-spacing:.4px;white-space:nowrap;}
+  td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}tr:hover td{background:#F8FAFF;}
+
+  .cat-tag{display:inline-block;padding:2px 10px;border-radius:100px;font-size:.75rem;font-weight:600;background:#E3F2FD;color:#1565C0;white-space:nowrap;}
+  .cat-tag.fasilitas{background:#FFF3E0;color:#E65100;}
+  .cat-tag.akademik{background:#E8F5E9;color:#1B5E20;}
+  .cat-tag.layanan{background:#EDE7F6;color:#4527A0;}
+  .cat-tag.lainnya{background:#F3E5F5;color:#6A1B9A;}
+  .cat-tag.organisasi{background:#E0F7FA;color:#006064;}
+
+  .prio-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+  .dot-rendah{background:var(--green);}.dot-sedang{background:var(--gold);}.dot-tinggi{background:var(--red);}
+
+  /* LIVE INDICATOR */
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4CAF50;margin-right:6px;animation:pulse 1.5s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+  .live-badge{display:inline-flex;align-items:center;background:#E8F5E9;color:#1B5E20;padding:4px 12px;border-radius:100px;font-size:.76rem;font-weight:600;border:1px solid #A5D6A7;}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:var(--white);border-radius:16px;padding:36px;max-width:620px;width:100%;max-height:90vh;overflow-y:auto;position:relative;}
+  .modal-close{position:absolute;top:16px;right:16px;background:var(--border);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+  .modal h4{font-size:1.1rem;font-weight:800;margin-bottom:4px;}
+  .modal .meta{font-size:.8rem;color:var(--muted);margin-bottom:20px;}
+  .modal .content-box{background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:20px;font-size:.9rem;line-height:1.7;white-space:pre-wrap;}
+  .modal .reply-box textarea{width:100%;padding:12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;min-height:100px;resize:vertical;outline:none;margin-bottom:10px;}
+  .modal .reply-box textarea:focus{border-color:var(--red);}
+  .status-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+  .stn-btn{padding:7px 14px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;font-size:.8rem;font-weight:600;background:transparent;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .stn-btn:hover,.stn-btn.active{background:var(--navy);color:var(--white);border-color:var(--navy);}
+
+  /* FILE UPLOAD */
+  .file-upload-box{border:2px dashed var(--border);border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:border .2s;position:relative;}
+  .file-upload-box:hover{border-color:var(--red);}
+  .file-upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .file-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+  .file-item{display:flex;align-items:center;gap:8px;background:#F3F4F6;padding:6px 12px;border-radius:6px;font-size:.82rem;}
+  .file-item .remove-file{cursor:pointer;color:var(--red);font-weight:700;margin-left:auto;}
+
+  /* TABS */
+  .tabs{display:flex;gap:0;margin-bottom:28px;border-bottom:2px solid var(--border);}
+  .tab{padding:12px 20px;cursor:pointer;font-size:.88rem;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;}
+  .tab.active{color:var(--red);border-bottom-color:var(--red);}
+
+  /* ANNOUNCEMENTS */
+  .announce-list{display:flex;flex-direction:column;gap:14px;}
+  .announce-item{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;}
+  .announce-icon{width:42px;height:42px;border-radius:10px;background:var(--red-light);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+  .announce-content h5{font-weight:700;font-size:.95rem;margin-bottom:4px;}
+  .announce-content p{font-size:.84rem;color:var(--muted);line-height:1.6;}
+
+  /* FAQ */
+  .faq-item{background:var(--white);border:1.5px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;}
+  .faq-q{padding:18px 20px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;transition:background .2s;}
+  .faq-q:hover{background:#F8FAFF;}
+  .faq-a{display:none;padding:0 20px 18px;font-size:.86rem;color:var(--muted);line-height:1.7;}
+  .faq-a.open{display:block;}
+  .faq-chevron{transition:transform .2s;}
+  .faq-chevron.rotate{transform:rotate(180deg);}
+
+  /* ALERTS */
+  .alert{padding:12px 16px;border-radius:8px;font-size:.84rem;margin-bottom:16px;}
+  .alert.error{background:#FFEBEE;color:#C62828;border:1px solid #FFCDD2;display:block;}
+  .alert.success-a{background:#E8F5E9;color:#1B5E20;border:1px solid #A5D6A7;display:block;}
+  .alert.hidden{display:none;}
+
+  /* CONFIRM MODAL */
+  .confirm-modal{background:var(--white);border-radius:16px;padding:32px;max-width:400px;width:100%;text-align:center;}
+  .confirm-modal h4{font-size:1.1rem;font-weight:800;margin-bottom:8px;}
+  .confirm-modal p{color:var(--muted);font-size:.88rem;margin-bottom:24px;}
+  .confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+  /* ATTACHMENT VIEWER */
+  .attach-list{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
+  .attach-item{display:flex;align-items:center;gap:8px;background:#F3F4F6;padding:8px 12px;border-radius:6px;font-size:.82rem;}
+  .attach-item a{color:var(--navy);font-weight:600;text-decoration:none;}
+  .attach-item a:hover{color:var(--red);}
+
+  /* TOAST NOTIFICATION */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--navy);color:var(--white);padding:12px 24px;border-radius:100px;font-size:.85rem;font-weight:600;z-index:9999;transition:transform .3s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.3);}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast.toast-success{background:var(--green);}
+  .toast.toast-error{background:var(--red);}
+
+  /* LOGIN MODAL */
+  .login-modal{background:var(--white);border-radius:16px;padding:40px;max-width:400px;width:100%;text-align:center;}
+  .login-modal h4{font-size:1.3rem;font-weight:800;margin-bottom:6px;}
+  .login-modal p{color:var(--muted);font-size:.85rem;margin-bottom:24px;}
+  .login-modal .field-group{text-align:left;}
+
+  /* INFO FILE UPLOAD */
+  .info-file-item{display:flex;align-items:center;gap:10px;background:var(--white);border:1.5px solid var(--border);padding:12px 16px;border-radius:10px;margin-bottom:10px;}
+  .info-file-item .file-icon{font-size:1.4rem;flex-shrink:0;}
+  .info-file-item .file-info{flex:1;}
+  .info-file-item .file-info strong{display:block;font-size:.88rem;font-weight:600;}
+  .info-file-item .file-info span{font-size:.75rem;color:var(--muted);}
+  .info-file-item a{color:var(--navy);font-weight:700;font-size:.82rem;text-decoration:none;white-space:nowrap;}
+  .info-file-item a:hover{color:var(--red);}
+
+  footer{background:var(--navy);color:#6B8099;text-align:center;padding:28px 32px;font-size:.8rem;margin-top:60px;}
+  footer strong{color:var(--white);}
+
+  @media(max-width:640px){
+    .header-inner{padding:12px 16px;}main{padding:28px 16px;}
+    .form-card{padding:24px 20px;}.field-row{grid-template-columns:1fr;}
+    nav button{padding:6px 9px;font-size:.73rem;}.hero{padding:36px 16px;}
+    .modal{padding:24px 16px;}.priority-pills{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-badge">AKSI</div>
+      <div class="logo-text">
+        <h1>Layanan Aspirasi Terpadu</h1>
+        <p>Dikelola oleh Dewan Perwakilan Mahasiswa STIKES Widyagama Husada Malang</p>
+      </div>
+    </div>
+    <nav>
+      <button onclick="showView('aspirasi')" id="nav-aspirasi" class="active">📝 Aspirasi</button>
+      <button onclick="showView('lacak')" id="nav-lacak">🔍 Lacak</button>
+      <button onclick="showView('pengumuman')" id="nav-pengumuman">📢 Info</button>
+      <button onclick="showView('faq')" id="nav-faq">❓ FAQ</button>
+      <button onclick="showAdminLogin()" id="nav-admin" class="btn-admin">🛠️ Admin</button>
+    </nav>
+  </div>
+</header>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">🔴 AKTIF MENERIMA ASPIRASI</div>
+    <h2>Suaramu <span>Penting.</span><br>Kami Dengarkan.</h2>
+    <p>Menyediakan kanal pengaduan dan aspirasi — baik digital maupun langsung — yang responsif terkait isu akademik, fasilitas kampus, maupun kendala pendidikan.</p>
+    <div class="hero-stats">
+      <div class="stat-box"><div class="num" id="stat-total">0</div><div class="lbl">Total Masuk</div></div>
+      <div class="stat-box"><div class="num" id="stat-proses">0</div><div class="lbl">Diproses</div></div>
+      <div class="stat-box"><div class="num" id="stat-selesai">0</div><div class="lbl">Selesai</div></div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ═══ VIEW: ASPIRASI ═══ -->
+<div class="view active" id="view-aspirasi">
+  <div class="form-card">
+    <h3><span class="tag-icon">✉️</span> Kirim Aspirasi / Pengaduan</h3>
+    <p class="subtitle">Sampaikan aspirasimu secara terbuka atau anonim. Semua laporan ditangani dengan serius oleh DPM.</p>
+
+    <div id="form-success" class="success-banner">
+      <div>✅ <strong>Aspirasi berhasil dikirim!</strong></div>
+      <div>Simpan kode tiket ini: <strong id="tiket-display" style="font-family:'JetBrains Mono',monospace;font-size:1.05rem;letter-spacing:1px;background:#C8E6C9;padding:2px 10px;border-radius:4px;"></strong></div>
+      <div style="font-size:.82rem;font-weight:400;color:#388E3C;">Gunakan kode tiket di menu <strong>🔍 Lacak</strong> untuk memantau perkembangannya.</div>
+    </div>
+
+    <form id="form-aspirasi" onsubmit="return false;">
+      <div class="field-row">
+        <div class="field-group">
+          <label>Nama / Anonim</label>
+          <input type="text" id="f-nama" placeholder="Nama lengkap atau ketik ANONIM">
+        </div>
+        <div class="field-group">
+          <label>Program Studi</label>
+          <select id="f-prodi" onchange="checkOtherProdi(this)">
+            <option value="">-- Pilih Prodi --</option>
+            <option>S1 Kesehatan Lingkungan</option>
+            <option>S1 Kebidanan</option>
+            <option>S1 Keperawatan</option>
+            <option>S1 Administrasi Rumah Sakit</option>
+            <option>Profesi Ners</option>
+            <option>Profesi Bidan</option>
+            <option value="__other__">Lainnya...</option>
+          </select>
+          <div class="editable-other" id="prodi-other-box">
+            <input type="text" id="f-prodi-other" placeholder="Tuliskan program studi Anda...">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Semester</label>
+        <select id="f-semester" onchange="checkOtherSemester(this)">
+          <option value="">-- Pilih Semester --</option>
+          <option>Semester 1</option><option>Semester 2</option><option>Semester 3</option>
+          <option>Semester 4</option><option>Semester 5</option><option>Semester 6</option>
+          <option>Semester 7</option><option>Semester 8</option>
+          <option value="__other__">Lainnya...</option>
+        </select>
+        <div class="editable-other" id="semester-other-box">
+          <input type="text" id="f-semester-other" placeholder="Contoh: Alumni, Mahasiswa Baru, dll.">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Kategori Aspirasi</label>
+        <div class="cat-pills">
+          <button type="button" class="cat-pill" data-val="Akademik" onclick="selectCat(this)">📚 Akademik</button>
+          <button type="button" class="cat-pill" data-val="Fasilitas" onclick="selectCat(this)">🏫 Fasilitas</button>
+          <button type="button" class="cat-pill" data-val="Layanan" onclick="selectCat(this)">🎓 Layanan Kampus</button>
+          <button type="button" class="cat-pill" data-val="Organisasi" onclick="selectCat(this)">🏛️ Organisasi</button>
+          <button type="button" class="cat-pill cat-other-btn" data-val="__other__" onclick="selectCat(this)">💬 Lainnya...</button>
+        </div>
+        <input type="hidden" id="f-kategori">
+        <div class="editable-other" id="kat-other-box" style="margin-top:10px;">
+          <input type="text" id="f-kategori-other" placeholder="Tuliskan kategori aspirasi Anda...">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Tingkat Urgensi</label>
+        <div class="priority-pills">
+          <button type="button" class="prio-pill rendah" onclick="selectPrio(this,'Rendah')">🟢 Rendah</button>
+          <button type="button" class="prio-pill sedang" onclick="selectPrio(this,'Sedang')">🟡 Sedang</button>
+          <button type="button" class="prio-pill tinggi" onclick="selectPrio(this,'Tinggi')">🔴 Tinggi</button>
+        </div>
+        <input type="hidden" id="f-prioritas">
+      </div>
+
+      <div class="field-group">
+        <label>Judul Aspirasi</label>
+        <input type="text" id="f-judul" placeholder="Ringkasan singkat masalahmu...">
+      </div>
+
+      <div class="field-group">
+        <label>Uraian Lengkap</label>
+        <textarea id="f-isi" placeholder="Ceritakan secara detail. Sertakan lokasi, tanggal, atau informasi relevan lainnya..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Lampiran File <span class="opt">(opsional, maks 3 file)</span></label>
+        <div class="file-upload-box" id="user-upload-box">
+          <input type="file" id="f-files" multiple accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" onchange="handleUserFiles(this)">
+          <div style="font-size:2rem;margin-bottom:8px;">📎</div>
+          <div style="font-size:.85rem;font-weight:600;color:var(--text);">Klik atau seret file ke sini</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:4px;">JPG, PNG, PDF, DOC (maks 5MB/file)</div>
+        </div>
+        <div class="file-list" id="user-file-list"></div>
+      </div>
+
+      <div class="field-group">
+        <label>Email / No. WA <span class="opt">(opsional, untuk notifikasi)</span></label>
+        <input type="text" id="f-kontak" placeholder="Email atau nomor WhatsApp">
+      </div>
+
+      <div id="form-error" class="alert hidden"></div>
+      <button type="button" class="submit-btn" onclick="submitAspirasi()">🚀 Kirim Aspirasi Sekarang</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═══ VIEW: LACAK ═══ -->
+<div class="view" id="view-lacak">
+  <div class="form-card" style="max-width:580px;">
+    <h3><span class="tag-icon">🔍</span> Lacak Status Aspirasi</h3>
+    <p class="subtitle">Masukkan kode tiket yang kamu terima saat mengirim aspirasi.</p>
+    <div class="field-group">
+      <label>Kode Tiket</label>
+      <input type="text" id="track-input" placeholder="Contoh: AKSI-2025-XXXX" style="font-family:'JetBrains Mono',monospace;letter-spacing:1px;" onkeydown="if(event.key==='Enter')lacakTiket()">
+    </div>
+    <button class="submit-btn" onclick="lacakTiket()" style="margin-top:0;">Cari Tiket</button>
+    <div class="ticket-result" id="track-result"></div>
+  </div>
+</div>
+
+<!-- ═══ VIEW: PENGUMUMAN ═══ -->
+<div class="view" id="view-pengumuman">
+  <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:6px;">📢 Informasi & Pengumuman</h3>
+  <p style="color:var(--muted);font-size:.88rem;margin-bottom:28px;">Update terbaru dari DPM STIKES Widyagama Husada Malang</p>
+  <div class="announce-list" id="announce-list"></div>
+
+  <!-- FILE/DOKUMEN SECTION -->
+  <div style="margin-top:36px;">
+    <h4 style="font-size:1.1rem;font-weight:800;margin-bottom:6px;">📁 Dokumen & File DPM</h4>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:18px;">File dan dokumen resmi yang dibagikan oleh DPM STIKES Widyagama Husada Malang</p>
+    <div id="info-files-list"><p style="color:var(--muted);font-size:.88rem;">Belum ada file yang diunggah.</p></div>
+  </div>
+</div>
+
+<!-- ═══ VIEW: FAQ ═══ -->
+<div class="view" id="view-faq">
+  <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:6px;">❓ Pertanyaan Umum</h3>
+  <p style="color:var(--muted);font-size:.88rem;margin-bottom:28px;">Jawaban atas pertanyaan yang sering diajukan seputar AKSI</p>
+  <div id="faq-list"></div>
+</div>
+
+<!-- ═══ VIEW: ADMIN PANEL ═══ -->
+<div class="view" id="view-admin">
+  <div class="admin-topbar">
+    <div>
+      <h3>🛠️ Panel Admin — AKSI</h3>
+      <p style="color:var(--muted);font-size:.82rem;">DPM STIKES Widyagama Husada Malang</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div class="live-badge"><span class="live-dot"></span>LIVE REALTIME</div>
+      <div class="admin-actions">
+        <button class="btn-green" onclick="downloadCSV()">⬇️ CSV</button>
+        <button class="btn-solid" onclick="downloadJSON()">⬇️ JSON</button>
+        <button class="btn-outline" onclick="addAnnouncement()">📢 Pengumuman</button>
+        <button class="btn-outline" onclick="showInfoFileUpload()" style="border-color:var(--navy);color:var(--navy);">📁 Upload File Info</button>
+        <button class="btn-outline" onclick="showAdminLogin(false)" style="border-color:#B71C1C;color:#B71C1C;">🚪 Logout</button>
+        <button class="btn-danger" onclick="confirmDeleteAll()">🗑️ Hapus Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-stats">
+    <div class="astat navy"><div class="num" id="as-total">0</div><div class="lbl">Total Aspirasi</div></div>
+    <div class="astat red"><div class="num" id="as-menunggu">0</div><div class="lbl">Menunggu</div></div>
+    <div class="astat gold"><div class="num" id="as-diproses">0</div><div class="lbl">Diproses</div></div>
+    <div class="astat green"><div class="num" id="as-selesai">0</div><div class="lbl">Selesai</div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('semua',this)">Semua</div>
+    <div class="tab" onclick="switchTab('menunggu',this)">⏳ Menunggu</div>
+    <div class="tab" onclick="switchTab('diproses',this)">🔄 Diproses</div>
+    <div class="tab" onclick="switchTab('selesai',this)">✅ Selesai</div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" id="search-input" placeholder="🔍 Cari judul, nama, prodi..." oninput="renderTable()">
+    <select id="filter-kat" onchange="renderTable()">
+      <option value="">Semua Kategori</option>
+      <option>Akademik</option><option>Fasilitas</option><option>Layanan</option><option>Organisasi</option><option>Lainnya</option>
+    </select>
+    <select id="filter-prio" onchange="renderTable()">
+      <option value="">Semua Urgensi</option>
+      <option>Tinggi</option><option>Sedang</option><option>Rendah</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tiket</th><th>Nama / Prodi</th><th>Kategori</th><th>Judul</th>
+          <th>Urgensi</th><th>Status</th><th>Masuk</th><th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="admin-table-body">
+        <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:32px;">Belum ada data aspirasi.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <strong>AKSI — Layanan Aspirasi Terpadu</strong><br>
+  Dikelola oleh Dewan Perwakilan Mahasiswa (DPM) STIKES Widyagama Husada Malang
+</footer>
+
+<!-- MODAL: DETAIL ADMIN -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="ticket-id" id="m-id"></div>
+    <h4 id="m-judul"></h4>
+    <div class="meta" id="m-meta"></div>
+    <div class="content-box" id="m-isi"></div>
+    <div id="m-attachments"></div>
+
+    <div style="margin-bottom:10px;">
+      <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">Ubah Status:</div>
+      <div class="status-btns">
+        <button class="stn-btn" onclick="setStatus('menunggu',this)">⏳ Menunggu</button>
+        <button class="stn-btn" onclick="setStatus('diproses',this)">🔄 Diproses</button>
+        <button class="stn-btn" onclick="setStatus('selesai',this)">✅ Selesai</button>
+        <button class="stn-btn" onclick="setStatus('ditolak',this)">❌ Ditolak</button>
+      </div>
+    </div>
+
+    <!-- UPLOAD FILE ADMIN -->
+    <div style="margin-bottom:16px;">
+      <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">📎 Upload File (Lampiran Admin):</div>
+      <div class="file-upload-box" style="padding:14px;">
+        <input type="file" id="admin-upload-file" multiple accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" onchange="handleAdminFiles(this)">
+        <div style="font-size:.82rem;color:var(--muted);">Klik untuk upload file lampiran</div>
+      </div>
+      <div class="file-list" id="admin-file-list"></div>
+    </div>
+
+    <div class="reply-box">
+      <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">💬 Kirim Tanggapan:</div>
+      <textarea id="m-reply" placeholder="Tulis tanggapan atau tindak lanjut untuk aspirasi ini..."></textarea>
+      <div style="display:flex;gap:10px;">
+        <button class="submit-btn" style="padding:10px;flex:1;" onclick="saveReply()">💾 Simpan Tanggapan</button>
+        <button class="btn-danger" style="padding:10px;border-radius:10px;flex:0 0 auto;" onclick="deleteCurrentTicket()">🗑️ Hapus Tiket</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PENGUMUMAN -->
+<div class="modal-overlay" id="announce-modal">
+  <div class="modal" style="max-width:480px;">
+    <button class="modal-close" onclick="closeAnnounceModal()">✕</button>
+    <h4>📢 Tambah Pengumuman</h4>
+    <p class="meta">Akan tampil di halaman Info untuk semua mahasiswa.</p>
+    <div class="field-group">
+      <label>Judul</label>
+      <input type="text" id="ann-title" placeholder="Judul pengumuman...">
+    </div>
+    <div class="field-group">
+      <label>Isi Pengumuman</label>
+      <textarea id="ann-body" style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;min-height:100px;resize:vertical;outline:none;" placeholder="Isi pengumuman..."></textarea>
+    </div>
+    <div class="field-group">
+      <label>Emoji Icon</label>
+      <input type="text" id="ann-icon" value="📋" style="max-width:90px;">
+    </div>
+    <button class="submit-btn" onclick="saveAnnouncement()">Simpan Pengumuman</button>
+  </div>
+</div>
+
+<!-- MODAL: KONFIRMASI HAPUS SEMUA -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="confirm-modal">
+    <div style="font-size:3rem;margin-bottom:12px;">⚠️</div>
+    <h4 id="confirm-title">Konfirmasi Hapus</h4>
+    <p id="confirm-msg">Yakin ingin menghapus semua data?</p>
+    <div class="confirm-btns">
+      <button class="btn-outline" onclick="closeConfirm()">Batal</button>
+      <button class="btn-danger" id="confirm-ok-btn">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LOGIN ADMIN -->
+<div class="modal-overlay" id="login-modal">
+  <div class="login-modal">
+    <div style="font-size:2.5rem;margin-bottom:12px;">🛠️</div>
+    <h4>Login Panel Admin</h4>
+    <p>Masukkan kredensial admin AKSI DPM untuk melanjutkan.</p>
+    <div id="login-error" class="alert error hidden"></div>
+    <div class="field-group">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Username admin" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="field-group" style="margin-top:14px;">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="submit-btn" style="margin-top:20px;" onclick="doLogin()">🔐 Masuk ke Admin Panel</button>
+    <button class="btn-outline" style="width:100%;margin-top:10px;" onclick="closeLoginModal()">Batal</button>
+  </div>
+</div>
+
+<!-- MODAL: UPLOAD FILE INFO -->
+<div class="modal-overlay" id="info-file-modal">
+  <div class="modal" style="max-width:500px;">
+    <button class="modal-close" onclick="closeInfoFileModal()">✕</button>
+    <h4>📁 Upload File ke Halaman Info</h4>
+    <p class="meta">File yang diupload akan tampil di halaman Info untuk semua mahasiswa.</p>
+    <div class="field-group">
+      <label>Nama / Keterangan File</label>
+      <input type="text" id="info-file-label" placeholder="Contoh: SK Pengurus DPM 2025, Jadwal Kegiatan...">
+    </div>
+    <div class="field-group">
+      <label>Pilih File</label>
+      <div class="file-upload-box" style="padding:16px;">
+        <input type="file" id="info-file-input" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.xlsx,.pptx" onchange="handleInfoFileSelect(this)">
+        <div style="font-size:1.8rem;margin-bottom:6px;">📂</div>
+        <div style="font-size:.84rem;font-weight:600;">Klik untuk pilih file</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:4px;">PDF, DOC, DOCX, XLSX, PPTX, JPG, PNG</div>
+      </div>
+      <div id="info-file-preview" style="margin-top:10px;"></div>
+    </div>
+    <button class="submit-btn" onclick="saveInfoFile()">💾 Upload & Simpan</button>
+  </div>
+</div>
+
+<script>
+
+const DB = 'https://aksi-dpm-stikes-wgh-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+let aspirasi = [], announcements = [], infoFiles = [];
+let currentTab = 'semua', currentModal = null;
+let adminFiles = [], userFiles = [];
+let isAdminLoggedIn = false, pendingInfoFile = null;
+
+const ADMIN_USER = 'ADMIN AKSI';
+const ADMIN_PASS = 'AKSI DPM STIKES WGH MALANG';
+
+// ── FIREBASE REST API ──
+async function fbGet(path) {
+  try { const r = await fetch(`${DB}/${path}.json`); return r.ok ? await r.json() : null; } catch(e) { return null; }
+}
+async function fbSet(path, data) {
+  try { await fetch(`${DB}/${path}.json`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) }); } catch(e) {}
+}
+async function fbPatch(path, data) {
+  try { await fetch(`${DB}/${path}.json`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) }); } catch(e) {}
+}
+async function fbDelete(path) {
+  try { await fetch(`${DB}/${path}.json`, { method:'DELETE' }); } catch(e) {}
+}
+
+// ── LOAD ──
+async function loadData() {
+  const [asp, ann, inf] = await Promise.all([fbGet('aspirasi'), fbGet('announcements'), fbGet('infoFiles')]);
+  aspirasi = asp ? Object.values(asp).sort((a,b)=>new Date(b.tanggal)-new Date(a.tanggal)) : [];
+  if (ann) {
+    announcements = Object.values(ann).sort((a,b)=>b.id-a.id);
+  } else {
+    announcements = [
+      {id:1,icon:'🎉',title:'AKSI Resmi Diluncurkan',body:'DPM STIKES Widyagama Husada Malang dengan bangga meluncurkan platform Aspirasi Terpadu AKSI. Mulai sekarang mahasiswa dapat menyampaikan aspirasi secara digital maupun langsung.'},
+      {id:2,icon:'📋',title:'Prosedur Penanganan Aspirasi',body:'Setiap aspirasi ditangani maksimal 12 hari kerja. Tim DPM akan menghubungi pelapor jika diperlukan klarifikasi lebih lanjut.'},
+      {id:3,icon:'🤝',title:'Open Recruitment Tim AKSI',body:'DPM membuka pendaftaran relawan tim pengelola AKSI semester ini. Hubungi sekretariat DPM untuk informasi.'},
+    ];
+    saveAnn();
+  }
+  infoFiles = inf ? Object.values(inf).sort((a,b)=>b.id-a.id) : [];
+  updateStats();
+}
+
+// ── SAVE ──
+async function saveData() {
+  const obj={}; aspirasi.forEach(a=>{obj[a.id]=a;});
+  await fbSet('aspirasi', obj); updateStats();
+}
+async function saveAnn() {
+  const obj={}; announcements.forEach(a=>{obj[a.id]=a;});
+  await fbSet('announcements', obj);
+}
+async function saveInfoFiles() {
+  const obj={}; infoFiles.forEach(f=>{obj[f.id]=f;});
+  await fbSet('infoFiles', obj);
+}
+
+// ── AUTO SYNC setiap 4 detik ──
+setInterval(async () => {
+  await loadData();
+  const av = document.getElementById('view-admin');
+  if (av && av.classList.contains('active')) renderAdmin();
+  const iv = document.getElementById('view-pengumuman');
+  if (iv && iv.classList.contains('active')) { renderAnnouncements(); renderInfoFiles(); }
+}, 4000);
+
+// ── TOAST ──
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg; t.className = 'toast toast-'+type+' show';
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ── LOGIN ──
+function showAdminLogin(show=true) {
+  if (show===false) { isAdminLoggedIn=false; showView('aspirasi'); return; }
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-error').className='alert error hidden';
+  document.getElementById('login-modal').classList.add('show');
+}
+function closeLoginModal() { document.getElementById('login-modal').classList.remove('show'); }
+function doLogin() {
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  if (u===ADMIN_USER && p===ADMIN_PASS) {
+    isAdminLoggedIn=true; closeLoginModal(); showView('admin');
+  } else {
+    const err=document.getElementById('login-error');
+    err.className='alert error'; err.textContent='⚠️ Username atau password salah.';
+    document.getElementById('login-pass').value='';
+    setTimeout(()=>{err.className='alert error hidden';}, 4000);
+  }
+}
+
+//  VIEWS
+// ══════════════════════════════════════
+function showView(v) {
+  if (v === 'admin' && !isAdminLoggedIn) { showAdminLogin(); return; }
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('view-' + v);
+  if (el) el.classList.add('active');
+  const nb = document.getElementById('nav-' + v);
+  if (nb) nb.classList.add('active');
+  if (v === 'pengumuman') { renderAnnouncements(); renderInfoFiles(); }
+  if (v === 'faq') renderFAQ();
+  if (v === 'admin') { loadData(); renderAdmin(); }
+}
+
+// ══════════════════════════════════════
+//  "LAINNYA" EDITABLE FIELDS
+// ══════════════════════════════════════
+function checkOtherProdi(sel) {
+  const box = document.getElementById('prodi-other-box');
+  box.style.display = sel.value === '__other__' ? 'block' : 'none';
+  if (sel.value !== '__other__') document.getElementById('f-prodi-other').value = '';
+}
+function checkOtherSemester(sel) {
+  const box = document.getElementById('semester-other-box');
+  box.style.display = sel.value === '__other__' ? 'block' : 'none';
+  if (sel.value !== '__other__') document.getElementById('f-semester-other').value = '';
+}
+
+// ══════════════════════════════════════
+//  FORM HELPERS
+// ══════════════════════════════════════
+let selectedCat = '', selectedPrio = '';
+
+function selectCat(el) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  const val = el.dataset.val;
+  const otherBox = document.getElementById('kat-other-box');
+  if (val === '__other__') {
+    otherBox.style.display = 'block';
+    selectedCat = '__other__';
+    document.getElementById('f-kategori').value = '__other__';
+  } else {
+    otherBox.style.display = 'none';
+    selectedCat = val;
+    document.getElementById('f-kategori').value = val;
+    document.getElementById('f-kategori-other').value = '';
+  }
+}
+
+function selectPrio(el, val) {
+  document.querySelectorAll('.prio-pill').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPrio = val;
+  document.getElementById('f-prioritas').value = val;
+}
+
+// ══════════════════════════════════════
+//  FILE UPLOAD (USER)
+// ══════════════════════════════════════
+function handleUserFiles(input) {
+  const listEl = document.getElementById('user-file-list');
+  Array.from(input.files).forEach(file => {
+    if (userFiles.length >= 3) return;
+    if (file.size > 5 * 1024 * 1024) { alert('File terlalu besar. Maks 5MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      userFiles.push({ name: file.name, type: file.type, data: e.target.result });
+      renderUserFileList();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+function renderUserFileList() {
+  const listEl = document.getElementById('user-file-list');
+  listEl.innerHTML = userFiles.map((f, i) => `
+    <div class="file-item">
+      <span>📄</span><span>${f.name}</span>
+      <span class="remove-file" onclick="removeUserFile(${i})">✕</span>
+    </div>
+  `).join('');
+}
+function removeUserFile(i) { userFiles.splice(i, 1); renderUserFileList(); }
+
+// ══════════════════════════════════════
+//  FILE UPLOAD (ADMIN)
+// ══════════════════════════════════════
+function handleAdminFiles(input) {
+  Array.from(input.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      adminFiles.push({ name: file.name, type: file.type, data: e.target.result });
+      renderAdminFileList();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+function renderAdminFileList() {
+  const listEl = document.getElementById('admin-file-list');
+  listEl.innerHTML = adminFiles.map((f, i) => `
+    <div class="file-item">
+      <span>📄</span><span>${f.name}</span>
+      <span class="remove-file" onclick="removeAdminFile(${i})">✕</span>
+    </div>
+  `).join('');
+}
+function removeAdminFile(i) { adminFiles.splice(i, 1); renderAdminFileList(); }
+
+// ══════════════════════════════════════
+//  SUBMIT ASPIRASI
+// ══════════════════════════════════════
+function generateID() {
+  const y = new Date().getFullYear();
+  const r = Math.random().toString(36).substr(2, 4).toUpperCase();
+  return 'AKSI-' + y + '-' + r;
+}
+function showErr(msg) {
+  const el = document.getElementById('form-error');
+  el.className = 'alert error';
+  el.textContent = '⚠️ ' + msg;
+  setTimeout(() => { el.className = 'alert hidden'; el.textContent = ''; }, 5000);
+}
+
+function submitAspirasi() {
+  const nama = document.getElementById('f-nama').value.trim() || 'Anonim';
+  const prodiSel = document.getElementById('f-prodi').value;
+  const prodi = prodiSel === '__other__' ? (document.getElementById('f-prodi-other').value.trim() || 'Lainnya') : prodiSel;
+  const semSel = document.getElementById('f-semester').value;
+  const semester = semSel === '__other__' ? (document.getElementById('f-semester-other').value.trim() || 'Lainnya') : semSel;
+  const judul = document.getElementById('f-judul').value.trim();
+  const isi = document.getElementById('f-isi').value.trim();
+  const kontak = document.getElementById('f-kontak').value.trim();
+  const katOther = document.getElementById('f-kategori-other').value.trim();
+  const kategori = selectedCat === '__other__' ? (katOther || 'Lainnya') : selectedCat;
+
+  if (!prodi || prodiSel === '') return showErr('Pilih program studi terlebih dahulu.');
+  if (prodiSel === '__other__' && !document.getElementById('f-prodi-other').value.trim()) return showErr('Tuliskan nama program studi Anda.');
+  if (!semester || semSel === '') return showErr('Pilih semester terlebih dahulu.');
+  if (semSel === '__other__' && !document.getElementById('f-semester-other').value.trim()) return showErr('Tuliskan keterangan semester Anda.');
+  if (!selectedCat) return showErr('Pilih kategori aspirasi.');
+  if (selectedCat === '__other__' && !katOther) return showErr('Tuliskan kategori aspirasi Anda.');
+  if (!selectedPrio) return showErr('Pilih tingkat urgensi.');
+  if (!judul) return showErr('Judul aspirasi tidak boleh kosong.');
+  if (isi.length < 20) return showErr('Uraian terlalu singkat. Minimal 20 karakter.');
+
+  const id = generateID();
+  const record = {
+    id, nama, prodi, semester, judul, isi, kategori, prioritas: selectedPrio,
+    kontak, status: 'menunggu', reply: '',
+    attachments: [...userFiles],
+    adminAttachments: [],
+    tanggal: new Date().toISOString()
+  };
+
+  aspirasi.unshift(record);
+  fbSet('aspirasi/' + id, record).then(() => showToast('✅ Aspirasi berhasil dikirim!', 'success'));
+
+  document.getElementById('tiket-display').textContent = id;
+  document.getElementById('form-success').classList.add('show');
+  document.getElementById('form-success').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Reset
+  ['f-nama','f-judul','f-isi','f-kontak'].forEach(fid => document.getElementById(fid).value = '');
+  ['f-prodi','f-semester'].forEach(fid => document.getElementById(fid).value = '');
+  ['f-prodi-other','f-semester-other','f-kategori-other'].forEach(fid => document.getElementById(fid).value = '');
+  ['prodi-other-box','semester-other-box','kat-other-box'].forEach(fid => document.getElementById(fid).style.display = 'none');
+  document.querySelectorAll('.cat-pill,.prio-pill').forEach(p => p.classList.remove('selected'));
+  selectedCat = ''; selectedPrio = '';
+  userFiles = [];
+  renderUserFileList();
+  document.getElementById('f-kategori').value = '';
+  document.getElementById('f-prioritas').value = '';
+}
+
+// ══════════════════════════════════════
+//  LACAK TIKET
+// ══════════════════════════════════════
+function lacakTiket() {
+  const kode = document.getElementById('track-input').value.trim().toUpperCase();
+  const r = document.getElementById('track-result');
+  r.classList.add('show');
+  if (!kode) { r.innerHTML = '<p style="color:var(--muted);padding:16px 0;">Masukkan kode tiket terlebih dahulu.</p>'; return; }
+
+  const item = aspirasi.find(a => a.id === kode);
+  if (!item) {
+    r.innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px 0;">Tiket tidak ditemukan. Periksa kembali kode tiketmu.</p>';
+    return;
+  }
+
+  const attachHtml = (item.attachments && item.attachments.length) ? `
+    <div style="margin-bottom:16px;">
+      <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">📎 Lampiran Anda:</div>
+      <div class="attach-list">${item.attachments.map(f => `<div class="attach-item"><span>📄</span><a href="${f.data}" download="${f.name}">${f.name}</a></div>`).join('')}</div>
+    </div>` : '';
+
+  const adminAttHtml = (item.adminAttachments && item.adminAttachments.length) ? `
+    <div style="margin-bottom:16px;">
+      <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">📎 Lampiran Admin:</div>
+      <div class="attach-list">${item.adminAttachments.map(f => `<div class="attach-item"><span>📄</span><a href="${f.data}" download="${f.name}">${f.name}</a></div>`).join('')}</div>
+    </div>` : '';
+
+  r.innerHTML = `
+    <div class="ticket-header">
+      <div>
+        <div class="ticket-id">${item.id}</div>
+        <h4 style="margin-top:4px;">${item.judul}</h4>
+        <div style="margin-top:6px;font-size:.83rem;color:var(--muted);">${item.nama} &bull; ${item.prodi} &bull; ${item.semester} &bull; ${item.kategori}</div>
+      </div>
+      <div>${statusBadge(item.status)}</div>
+    </div>
+    <div class="content-box">${item.isi}</div>
+    ${attachHtml}
+    ${item.reply ? `<div><div style="font-size:.82rem;font-weight:700;margin-bottom:8px;color:var(--navy);">💬 Tanggapan Admin:</div><div class="content-box" style="background:#EDE7F6;border-color:#CE93D8;">${item.reply}</div>${adminAttHtml}</div>` : ''}
+  `;
+}
+
+// ══════════════════════════════════════
+//  ADMIN PANEL
+// ══════════════════════════════════════
+function updateStats() {
+  const t = aspirasi.length;
+  const proses = aspirasi.filter(a => a.status === 'diproses').length;
+  const selesai = aspirasi.filter(a => a.status === 'selesai').length;
+  document.getElementById('stat-total').textContent = t;
+  document.getElementById('stat-proses').textContent = proses;
+  document.getElementById('stat-selesai').textContent = selesai;
+}
+
+function renderAdmin() {
+  updateStats();
+  const s = (st) => aspirasi.filter(a => a.status === st).length;
+  document.getElementById('as-total').textContent = aspirasi.length;
+  document.getElementById('as-menunggu').textContent = s('menunggu');
+  document.getElementById('as-diproses').textContent = s('diproses');
+  document.getElementById('as-selesai').textContent = s('selesai');
+  renderTable();
+}
+
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  const search = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const kat = document.getElementById('filter-kat')?.value || '';
+  const prio = document.getElementById('filter-prio')?.value || '';
+
+  let data = aspirasi.filter(a => {
+    if (currentTab !== 'semua' && a.status !== currentTab) return false;
+    if (kat && a.kategori !== kat) return false;
+    if (prio && a.prioritas !== prio) return false;
+    if (search && !(a.judul.toLowerCase().includes(search) || a.nama.toLowerCase().includes(search) || a.prodi.toLowerCase().includes(search))) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('admin-table-body');
+  if (!tbody) return;
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:32px;">Tidak ada data ditemukan.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(a => `
+    <tr>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--muted);white-space:nowrap;">${a.id}</td>
+      <td>
+        <div style="font-weight:600;font-size:.85rem;">${a.nama}</div>
+        <div style="font-size:.75rem;color:var(--muted);">${a.prodi} &bull; ${a.semester}</div>
+      </td>
+      <td><span class="cat-tag ${(a.kategori||'lainnya').toLowerCase().replace(/\s+/g,'')}">${a.kategori}</span></td>
+      <td style="max-width:180px;font-size:.85rem;">${a.judul}${(a.attachments&&a.attachments.length)?` <span title="${a.attachments.length} lampiran">📎</span>`:''}</td>
+      <td><span class="prio-dot dot-${(a.prioritas||'rendah').toLowerCase()}"></span><span style="font-size:.82rem;">${a.prioritas}</span></td>
+      <td>${statusBadge(a.status)}</td>
+      <td style="font-size:.76rem;color:var(--muted);white-space:nowrap;">${formatDate(a.tanggal)}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn-outline" style="padding:5px 10px;font-size:.76rem;" onclick="openModal('${a.id}')">Detail</button>
+        <button class="btn-outline danger" style="padding:5px 10px;font-size:.76rem;margin-left:4px;" onclick="confirmDeleteOne('${a.id}')">🗑️</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function statusBadge(s) {
+  const cls = { menunggu:'status-menunggu', diproses:'status-diproses', selesai:'status-selesai', ditolak:'status-ditolak' };
+  const lbl = { menunggu:'⏳ Menunggu', diproses:'🔄 Diproses', selesai:'✅ Selesai', ditolak:'❌ Ditolak' };
+  return `<span class="status-badge ${cls[s]||''}">${lbl[s]||s}</span>`;
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+// ══════════════════════════════════════
+//  MODAL DETAIL
+// ══════════════════════════════════════
+function openModal(id) {
+  loadData();
+  const a = aspirasi.find(x => x.id === id);
+  if (!a) return;
+  currentModal = id;
+  adminFiles = (a.adminAttachments || []).slice();
+
+  document.getElementById('m-id').textContent = a.id;
+  document.getElementById('m-judul').textContent = a.judul;
+  document.getElementById('m-meta').innerHTML = `${a.nama} &bull; ${a.prodi} &bull; ${a.semester} &bull; ${a.kategori} &bull; Urgensi: <strong>${a.prioritas}</strong> &bull; ${formatDate(a.tanggal)}${a.kontak ? ' &bull; ' + a.kontak : ''}`;
+  document.getElementById('m-isi').textContent = a.isi;
+  document.getElementById('m-reply').value = a.reply || '';
+
+  // User attachments
+  const attDiv = document.getElementById('m-attachments');
+  if (a.attachments && a.attachments.length) {
+    attDiv.innerHTML = `<div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">📎 Lampiran dari Pengirim:</div>
+      <div class="attach-list">${a.attachments.map(f => `<div class="attach-item"><span>📄</span><a href="${f.data}" download="${f.name}">${f.name}</a></div>`).join('')}</div>
+      <div style="margin-bottom:16px;"></div>`;
+  } else { attDiv.innerHTML = ''; }
+
+  renderAdminFileList();
+  document.querySelectorAll('.stn-btn').forEach(b => { b.classList.remove('active'); if(b.textContent.toLowerCase().includes(a.status)) b.classList.add('active'); });
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+  currentModal = null; adminFiles = [];
+  document.getElementById('admin-file-list').innerHTML = '';
+}
+
+function setStatus(s, btn) {
+  document.querySelectorAll('.stn-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (!currentModal) return;
+  const a = aspirasi.find(x => x.id === currentModal);
+  if (a) {
+    a.status = s;
+    fbPatch('aspirasi/' + currentModal, {status: s});
+    showToast('Status diperbarui: ' + s, 'success');
+    renderAdmin();
+  }
+}
+
+function saveReply() {
+  if (!currentModal) return;
+  const a = aspirasi.find(x => x.id === currentModal);
+  if (!a) return;
+  a.reply = document.getElementById('m-reply').value.trim();
+  a.adminAttachments = [...adminFiles];
+  fbPatch('aspirasi/' + currentModal, {reply: a.reply, adminAttachments: a.adminAttachments});
+  showToast('💾 Tanggapan disimpan!', 'success');
+  renderAdmin(); closeModal();
+}
+
+// ══════════════════════════════════════
+//  DELETE
+// ══════════════════════════════════════
+let pendingDeleteId = null;
+
+function confirmDeleteOne(id) {
+  pendingDeleteId = id;
+  document.getElementById('confirm-title').textContent = 'Hapus Tiket Ini?';
+  document.getElementById('confirm-msg').textContent = 'Data aspirasi ini akan dihapus permanen dan tidak dapat dikembalikan.';
+  document.getElementById('confirm-ok-btn').onclick = () => { doDeleteOne(pendingDeleteId); closeConfirm(); };
+  document.getElementById('confirm-modal').classList.add('show');
+}
+function confirmDeleteAll() {
+  document.getElementById('confirm-title').textContent = 'Hapus Semua Data?';
+  document.getElementById('confirm-msg').textContent = 'Seluruh data aspirasi akan dihapus permanen. Tindakan ini tidak dapat dibatalkan!';
+  document.getElementById('confirm-ok-btn').onclick = () => { doDeleteAll(); closeConfirm(); };
+  document.getElementById('confirm-modal').classList.add('show');
+}
+function deleteCurrentTicket() {
+  if (!currentModal) return;
+  confirmDeleteOne(currentModal);
+}
+function doDeleteOne(id) {
+  aspirasi = aspirasi.filter(x => x.id !== id);
+  fbDelete('aspirasi/' + id);
+  showToast('🗑️ Tiket dihapus', 'error');
+  renderAdmin();
+  if (document.getElementById('modal-overlay').classList.contains('show')) closeModal();
+}
+function doDeleteAll() {
+  aspirasi = [];
+  fbDelete('aspirasi');
+  showToast('🗑️ Semua data dihapus', 'error');
+  renderAdmin();
+}
+function closeConfirm() { document.getElementById('confirm-modal').classList.remove('show'); }
+
+// ══════════════════════════════════════
+//  DOWNLOAD
+// ══════════════════════════════════════
+function downloadCSV() {
+  loadData();
+  const hdr = ['ID','Nama','Prodi','Semester','Kategori','Prioritas','Judul','Isi','Status','Tanggapan','Kontak','Tanggal','Lampiran'];
+  const rows = aspirasi.map(a => [
+    a.id, a.nama, a.prodi, a.semester, a.kategori, a.prioritas,
+    `"${a.judul.replace(/"/g,'""')}"`, `"${a.isi.replace(/"/g,'""')}"`,
+    a.status, `"${(a.reply||'').replace(/"/g,'""')}"`,
+    a.kontak||'', formatDate(a.tanggal),
+    (a.attachments||[]).map(f=>f.name).join(';')
+  ]);
+  const csv = [hdr.join(','), ...rows.map(r => r.join(','))].join('\n');
+  dlFile('AKSI-Rekap-' + new Date().toISOString().slice(0,10) + '.csv', csv, 'text/csv');
+}
+function downloadJSON() {
+  loadData();
+  dlFile('AKSI-Rekap-' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(aspirasi, null, 2), 'application/json');
+}
+function dlFile(name, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ══════════════════════════════════════
+//  INFO FILE UPLOAD (ADMIN → Info Page)
+// ══════════════════════════════════════
+function showInfoFileUpload() {
+  document.getElementById('info-file-label').value = '';
+  document.getElementById('info-file-preview').innerHTML = '';
+  pendingInfoFile = null;
+  document.getElementById('info-file-modal').classList.add('show');
+}
+function closeInfoFileModal() {
+  document.getElementById('info-file-modal').classList.remove('show');
+  pendingInfoFile = null;
+}
+function handleInfoFileSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) { alert('File terlalu besar. Maks 10MB.'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    pendingInfoFile = { name: file.name, type: file.type, data: e.target.result, size: file.size };
+    document.getElementById('info-file-preview').innerHTML = `
+      <div class="file-item"><span>📄</span><span>${file.name}</span><span style="margin-left:auto;font-size:.75rem;color:var(--muted);">${(file.size/1024).toFixed(1)} KB</span></div>`;
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+function saveInfoFile() {
+  if (!pendingInfoFile) { alert('Pilih file terlebih dahulu.'); return; }
+  const label = document.getElementById('info-file-label').value.trim() || pendingInfoFile.name;
+  const fileObj = { id: Date.now(), label, ...pendingInfoFile, tanggal: new Date().toISOString() };
+  infoFiles.unshift(fileObj);
+  fbSet('infoFiles/' + fileObj.id, fileObj);
+  showToast('📁 File berhasil diupload!', 'success');
+  closeInfoFileModal();
+}
+function renderInfoFiles() {
+  loadData();
+  const el = document.getElementById('info-files-list');
+  if (!el) return;
+  if (!infoFiles.length) { el.innerHTML = '<p style="color:var(--muted);font-size:.88rem;">Belum ada file yang diunggah.</p>'; return; }
+  const extIcon = (name) => {
+    const ext = name.split('.').pop().toLowerCase();
+    if (['jpg','jpeg','png'].includes(ext)) return '🖼️';
+    if (ext === 'pdf') return '📕';
+    if (['doc','docx'].includes(ext)) return '📘';
+    if (['xls','xlsx'].includes(ext)) return '📗';
+    if (['ppt','pptx'].includes(ext)) return '📙';
+    return '📄';
+  };
+  el.innerHTML = infoFiles.map(f => `
+    <div class="info-file-item">
+      <div class="file-icon">${extIcon(f.name)}</div>
+      <div class="file-info">
+        <strong>${f.label}</strong>
+        <span>${f.name} &bull; ${(f.size/1024).toFixed(1)} KB &bull; ${new Date(f.tanggal).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</span>
+      </div>
+      <a href="${f.data}" download="${f.name}">⬇️ Unduh</a>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════
+//  ANNOUNCEMENTS
+// ══════════════════════════════════════
+function renderAnnouncements() {
+  const list = document.getElementById('announce-list');
+  if (!announcements.length) { list.innerHTML = '<p style="color:var(--muted);">Belum ada pengumuman.</p>'; return; }
+  list.innerHTML = [...announcements].reverse().map(a => `
+    <div class="announce-item">
+      <div class="announce-icon">${a.icon}</div>
+      <div class="announce-content">
+        <h5>${a.title}</h5>
+        <p>${a.body}</p>
+      </div>
+    </div>
+  `).join('');
+}
+function addAnnouncement() {
+  document.getElementById('ann-title').value = '';
+  document.getElementById('ann-body').value = '';
+  document.getElementById('ann-icon').value = '📋';
+  document.getElementById('announce-modal').classList.add('show');
+}
+function closeAnnounceModal() { document.getElementById('announce-modal').classList.remove('show'); }
+function saveAnnouncement() {
+  const title = document.getElementById('ann-title').value.trim();
+  const body = document.getElementById('ann-body').value.trim();
+  const icon = document.getElementById('ann-icon').value.trim() || '📋';
+  if (!title || !body) return alert('Judul dan isi wajib diisi.');
+  const ann = { id: Date.now(), icon, title, body };
+  announcements.push(ann);
+  fbSet('announcements/' + ann.id, ann);
+  showToast('📢 Pengumuman ditambahkan!', 'success');
+  closeAnnounceModal();
+}
+
+// ══════════════════════════════════════
+//  FAQ
+// ══════════════════════════════════════
+const faqs = [
+  { q:'Apakah aspirasi saya dijamin kerahasiaannya?', a:'Ya. Anda dapat memilih untuk anonim. Identitas pelapor dijaga kerahasiaannya oleh tim DPM dan tidak akan disebarluaskan.' },
+  { q:'Berapa lama aspirasi saya diproses?', a:'Aspirasi akan ditangani secara kondisional maksimal 12 hari kerja, tergantung kompleksitas dan urgensi permasalahan. Aspirasi dengan urgensi tinggi akan diprioritaskan lebih cepat.' },
+  { q:'Bagaimana cara melacak status aspirasi?', a:'Setelah mengirim, Anda mendapat kode tiket unik. Gunakan kode tersebut di menu "🔍 Lacak" untuk memantau perkembangan.' },
+  { q:'Apakah perlu login untuk mengirim aspirasi?', a:'Tidak! AKSI dirancang untuk akses publik tanpa akun atau password. Cukup isi nama/anonim, prodi, dan semester.' },
+  { q:'Isu apa saja yang bisa dilaporkan?', a:'Anda dapat melaporkan isu akademik (jadwal, nilai, dosen), fasilitas kampus, layanan kemahasiswaan, organisasi, dan lainnya.' },
+  { q:'Bisakah mengirim lebih dari satu aspirasi?', a:'Tentu. Setiap kiriman mendapat kode tiket berbeda. Disarankan setiap aspirasi dikirim terpisah agar lebih mudah ditindaklanjuti.' },
+  { q:'Apakah saya bisa melampirkan file?', a:'Ya! Anda dapat melampirkan hingga 3 file (JPG, PNG, PDF, DOC) maksimal 5MB per file sebagai bukti atau pendukung aspirasi.' },
+];
+function renderFAQ() {
+  document.getElementById('faq-list').innerHTML = faqs.map((f, i) => `
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(${i})">
+        <span>${f.q}</span><span class="faq-chevron" id="chev-${i}">▾</span>
+      </div>
+      <div class="faq-a" id="faq-a-${i}">${f.a}</div>
+    </div>
+  `).join('');
+}
+function toggleFAQ(i) {
+  document.getElementById('faq-a-'+i).classList.toggle('open');
+  document.getElementById('chev-'+i).classList.toggle('rotate');
+}
+
+// ══════════════════════════════════════
+//  CLOSE MODALS ON OUTSIDE CLICK
+// ══════════════════════════════════════
+document.getElementById('modal-overlay').addEventListener('click', function(e){ if(e.target===this)closeModal(); });
+document.getElementById('announce-modal').addEventListener('click', function(e){ if(e.target===this)closeAnnounceModal(); });
+document.getElementById('confirm-modal').addEventListener('click', function(e){ if(e.target===this)closeConfirm(); });
+document.getElementById('login-modal').addEventListener('click', function(e){ if(e.target===this)closeLoginModal(); });
+document.getElementById('info-file-modal').addEventListener('click', function(e){ if(e.target===this)closeInfoFileModal(); });
+
+// ══════════════════════════════════════
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+loadData().then(()=>{
+  renderFAQ();
+  showToast('🔴 LIVE — Terhubung database realtime','success');
+});
+updateStats();
+</script>
+</body>
+</html>
